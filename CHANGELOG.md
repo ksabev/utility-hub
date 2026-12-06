@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.8.1 (2026-12-06)
+- HA app: links and redirects under ingress now carry the prefix (0.8.0 checked the peer address, which
+  `--proxy-headers` replaces with the browser's, so the prefix was never applied)
+
 ## 0.8.0 (2026-12-06)
 - **Home Assistant app**: add `https://github.com/ksabev/utility-hub` as an app repository. Opens from the
   sidebar through ingress (behind Home Assistant's login, no open port), data in Home Assistant's backups,

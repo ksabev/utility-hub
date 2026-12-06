@@ -19,7 +19,7 @@ from fastapi.templating import Jinja2Templates
 from starlette.background import BackgroundTask
 
 from . import __version__, addon, db, exports, notify, runner, scheduler, windows
-from .config import AUTH_PASSWORD, AUTH_USER, DB_PATH, INGRESS, INGRESS_PROXY, provider_dir
+from .config import AUTH_PASSWORD, AUTH_USER, DB_PATH, INGRESS, provider_dir
 from .outputs import influx
 from .providers import PROVIDERS
 from .providers.base import KINDS
@@ -84,9 +84,12 @@ async def basic_auth(request: Request, call_next):
 
 class IngressPath:
     """Home Assistant ingress serves the app under /api/hassio_ingress/<token>/
-    and says so in X-Ingress-Path. Trusted only from the Supervisor's proxy and
-    only when running as a Home Assistant app (UH_INGRESS=1): the prefix goes
-    into root_path (templates prepend it as `base`) and is added to redirects."""
+    and says so in X-Ingress-Path. Honoured only when running as a Home
+    Assistant app (UH_INGRESS=1) and only in that exact shape: the prefix goes
+    into root_path (templates prepend it as `base`) and is added to redirects.
+    (The peer address can't be checked: --proxy-headers replaces it with the
+    browser's. The header only shapes links in the response to that same
+    request, so a forged one gains nothing.)"""
 
     def __init__(self, app):
         self.app = app
@@ -94,9 +97,8 @@ class IngressPath:
     async def __call__(self, scope, receive, send):
         prefix = ""
         if scope["type"] == "http" and INGRESS:
-            client = (scope.get("client") or ("", 0))[0]
             header = dict(scope.get("headers") or []).get(b"x-ingress-path", b"").decode()
-            if client == INGRESS_PROXY and re.fullmatch(r"/api/hassio_ingress/[A-Za-z0-9_-]+", header):
+            if re.fullmatch(r"/api/hassio_ingress/[A-Za-z0-9_-]+", header):
                 prefix = header
         if not prefix:
             return await self.app(scope, receive, send)

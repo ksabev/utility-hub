@@ -12,10 +12,9 @@ AUTH_PASSWORD = os.environ.get("AUTH_PASSWORD", "")
 
 TZ = os.environ.get("TZ", "Europe/Sofia")
 
-# Running as a Home Assistant app (set by the app's start script): trust the
-# ingress prefix from the Supervisor's proxy and announce ourselves for discovery.
+# Running as a Home Assistant app (set in the app's config.yaml): honour the
+# ingress prefix and announce ourselves for discovery.
 INGRESS = os.environ.get("UH_INGRESS") == "1"
-INGRESS_PROXY = "172.30.32.2"
 
 
 def provider_dir(source_id):

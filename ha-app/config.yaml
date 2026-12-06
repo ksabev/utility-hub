@@ -1,5 +1,5 @@
 name: Utility Hub
-version: "0.8.0"
+version: "0.8.1"
 slug: utility_hub
 description: Utility bills from Electrohold, Overgas and Sofiyska voda, with tariff prices for the Energy dashboard
 url: https://github.com/ksabev/utility-hub
