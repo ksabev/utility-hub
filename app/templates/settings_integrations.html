@@ -1,0 +1,63 @@
+{% extends "settings_base.html" %}
+{% block settings %}
+<div class="card">
+  <h2>API token</h2>
+  <p class="muted">Пази <code>/api/*</code>. Клиентите го пращат като <code>Authorization: Bearer …</code>. Без token API-то е отворено за всеки в мрежата.</p>
+  {% if api.token %}
+  <div class="field">
+    <label for="api_token">Token</label>
+    <input type="text" id="api_token" value="{{ api.token }}" readonly onclick="this.select()">
+  </div>
+  {% else %}
+  <div class="alert bad" style="margin:0 0 12px">Няма token: API-то е отворено.</div>
+  {% endif %}
+  <form method="post" action="/settings/integrations/api-token" class="actions">
+    <button class="btn primary" name="action" value="generate"
+      {% if api.token %}onclick="return confirm('Старият token спира да работи. Продължаваме?')"{% endif %}>
+      {{ 'Нов token' if api.token else 'Създай token' }}</button>
+    {% if api.token %}<button class="btn danger" name="action" value="clear"
+      onclick="return confirm('API-то ще остане без защита. Сигурен ли си?')">Махни token-а</button>{% endif %}
+  </form>
+</div>
+
+<div class="card">
+  <h2>Home Assistant</h2>
+  <p class="muted">
+    Integration-ът <b>Utility Hub</b> (custom component, по-късно в HACS) прави entity-та за цените на ток (дневна,
+    нощна, средна и текуща по тарифния час), газ и вода, сметките по измерватели и дали е отворен периодът за самоотчет.
+    При добавянето иска адреса (<code>{{ base }}</code>) и API token-а отгоре.
+  </p>
+  <div class="endpoint"><span class="badge">данни</span><code>{{ base }}/api/ha</code></div>
+</div>
+
+<div class="card">
+  <h2>Grafana</h2>
+  <p class="muted">
+    С плъгина <a href="https://grafana.com/grafana/plugins/yesoreyeram-infinity-datasource/" target="_blank" rel="noopener">Infinity</a>:
+    Type <b>JSON</b>, Source <b>URL</b>, Format <b>Time series</b> или <b>Table</b>. Всеки ред има поле <code>time</code> (началото на месеца, RFC3339).
+  </p>
+  <div class="endpoint"><span class="badge">месечен обзор</span><code>{{ base }}/api/overview</code></div>
+  <div class="endpoint"><span class="badge">ток</span><code>{{ base }}/api/electricity</code></div>
+  <div class="endpoint"><span class="badge">газ</span><code>{{ base }}/api/gas</code></div>
+  <div class="endpoint"><span class="badge">вода</span><code>{{ base }}/api/water</code></div>
+  <div class="endpoint"><span class="badge">статус</span><code>{{ base }}/api/status</code></div>
+  <p class="muted" style="margin-top:12px">Добави <code>?format=csv</code> за CSV. Ако има API token, сложи го в datasource-а: Custom HTTP Headers → <code>Authorization</code> = <code>Bearer &lt;token&gt;</code>.</p>
+</div>
+
+<div class="card">
+  <h2>InfluxDB v2</h2>
+  <p class="muted">По избор. След всяко обновяване пише цялата история в bucket. Повторният запис презаписва, не дублира. Bucket-ът трябва да е с retention <b>never</b>, иначе Influx отказва старите месеци.</p>
+  <form method="post" action="/settings/integrations/influx" autocomplete="off">
+    <div class="field"><label class="check"><input type="checkbox" name="enabled" {{ 'checked' if influx.enabled }}> Включено</label></div>
+    <div class="field"><label for="i-url">URL</label><input type="url" id="i-url" name="url" value="{{ influx.url }}" placeholder="http://influxdb:8086"></div>
+    <div class="field"><label for="i-org">Организация</label><input type="text" id="i-org" name="org" value="{{ influx.org }}"></div>
+    <div class="field"><label for="i-bucket">Bucket</label><input type="text" id="i-bucket" name="bucket" value="{{ influx.bucket }}"></div>
+    <div class="field"><label for="i-token">Token</label>
+      <input type="password" id="i-token" name="token" autocomplete="new-password" placeholder="{{ '•••••••• (без промяна)' if influx.token else '' }}"></div>
+    <div class="actions">
+      <button class="btn primary" name="action" value="save">Запиши</button>
+      <button class="btn" name="action" value="test">Запиши и тествай</button>
+    </div>
+  </form>
+</div>
+{% endblock %}

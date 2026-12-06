@@ -1,0 +1,35 @@
+{% extends "settings_base.html" %}
+{% block title %}История{% endblock %}
+{% block settings %}
+<p class="muted tab-intro">Последните 50</p>
+
+<div {% if running %}hx-get="/runs" hx-trigger="every 3s" hx-select="main" hx-target="main" hx-swap="outerHTML"{% endif %}>
+{% if runs %}
+<div class="card flush">
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>#</th><th>Начало</th><th>Тригер</th><th>Резултат</th><th class="num">Записи</th><th>Грешки</th></tr></thead>
+      <tbody>
+      {% for r in runs %}
+        <tr>
+          <td><a href="/runs/{{ r.id }}">{{ r.id }}</a></td>
+          <td>{{ r.started_at.replace('T', ' ') }}</td>
+          <td class="muted">{{ {'manual': 'ръчно', 'schedule': 'по график', 'startup': 'при старт'}.get(r.trigger, r.trigger) }}</td>
+          <td>
+            {% if r.finished_at is none %}<span class="badge warn"><span class="dot"></span>Тече</span>
+            {% elif r.ok %}<span class="badge good"><span class="dot"></span>OK</span>
+            {% else %}<span class="badge bad"><span class="dot"></span>Грешка</span>{% endif %}
+          </td>
+          <td class="num">{{ r.stats.values()|selectattr('readings', 'defined')|map(attribute='readings')|sum }}</td>
+          <td class="muted" style="white-space:normal">{{ r.errors|join('; ')|truncate(120) }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% else %}
+<div class="card empty">Още няма обновявания.</div>
+{% endif %}
+</div>
+{% endblock %}

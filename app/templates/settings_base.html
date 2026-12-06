@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Настройки{% endblock %}
+{% block content %}
+{% set path = request.url.path %}
+<div class="page-head"><div><h1>Настройки</h1></div></div>
+<div class="tabs">
+  <a href="/sources" class="{{ 'active' if path.startswith('/sources') }}">Доставчици</a>
+  <a href="/settings/notifications" class="{{ 'active' if path.startswith('/settings/notifications') }}">Известия</a>
+  <a href="/settings/schedule" class="{{ 'active' if path.startswith('/settings/schedule') }}">График</a>
+  <a href="/settings/integrations" class="{{ 'active' if path.startswith('/settings/integrations') }}">Интеграции</a>
+  <a href="/exports" class="{{ 'active' if path.startswith('/exports') }}">Експорти</a>
+  <a href="/runs" class="{{ 'active' if path.startswith('/runs') }}">История</a>
+</div>
+{% block settings %}{% endblock %}
+{% endblock %}

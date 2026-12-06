@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Фактури{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Фактури</h1>
+    <div class="sub">{{ docs|length }} PDF-а, изтеглени от порталите на доставчиците</div>
+  </div>
+</div>
+
+{% if not docs %}
+<div class="card empty">Още няма изтеглени фактури. Ще се появят след следващото обновяване.</div>
+{% else %}
+{% for year in years %}
+<div class="card flush">
+  <h2>{{ year }}</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Период</th><th>Измервател</th><th>Доставчик</th><th>Номер</th><th>Издадена</th><th class="num">Сума €</th><th></th></tr></thead>
+      <tbody>
+      {% for d in docs if d.period.startswith(year) %}
+        <tr>
+          <td>{{ d.period }}</td>
+          <td>{{ d.alias or d.meter_id }}</td>
+          <td class="muted">{{ d.source_name }}</td>
+          <td><a href="/invoices/{{ d.source_id }}/{{ d.number }}.pdf" target="_blank">{{ d.number }}</a></td>
+          <td class="muted">{{ d.issued or '—' }}</td>
+          <td class="num">{{ d.amount_eur|num(2) }}</td>
+          <td class="num"><a class="btn small" href="/invoices/{{ d.source_id }}/{{ d.number }}.pdf?download=1">Свали</a></td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endfor %}
+{% endif %}
+{% endblock %}

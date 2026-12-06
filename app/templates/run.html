@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Обновяване #{{ run.id }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <div class="sub"><a href="/settings">Настройки</a> / <a href="/runs">История</a> /</div>
+    <h1>Обновяване #{{ run.id }}</h1>
+    <div class="sub">{{ run.started_at.replace('T', ' ') }} → {{ (run.finished_at or '…').replace('T', ' ') }}</div>
+  </div>
+  {% if run.finished_at is none %}<span class="badge warn">Тече</span>
+  {% elif run.ok %}<span class="badge good">OK</span>{% else %}<span class="badge bad">Грешка</span>{% endif %}
+</div>
+
+{% if run.errors %}
+<div class="card">
+  <h2>Грешки</h2>
+  <ul>{% for e in run.errors %}<li>{{ e }}</li>{% endfor %}</ul>
+</div>
+{% endif %}
+
+{% if run.stats %}
+<div class="card">
+  <h2>Статистика</h2>
+  <pre>{{ run.stats|tojson(indent=2) }}</pre>
+</div>
+{% endif %}
+
+<div class="card">
+  <h2>Лог</h2>
+  <pre>{{ run.log or '—' }}</pre>
+</div>
+{% endblock %}

@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+{% block title %}Ток{% endblock %}
+{% block content %}
+{% with title="Ток", sub="От фактурите на Електрохолд · цените са с ДДС, освен където пише друго", csv="/exports/bills.csv" %}{% include "_utility_head.html" %}{% endwith %}
+{% if chart.periods %}
+
+{% if prices %}
+<div class="section-head"><h2>Текущи цени</h2><span class="muted">по фактурата за {{ prices.period }}</span></div>
+<div class="grid kpis">
+  <div class="kpi">
+    <div class="label">Дневна тарифа</div>
+    <div class="value">{{ prices.day_eur_kwh|num(4) }}<small>€/kWh</small></div>
+    <div class="meta">енергия {{ prices.day_price|num(4) }} + мрежа {{ prices.network_price|num(4) }}, плюс ДДС</div>
+  </div>
+  <div class="kpi">
+    <div class="label">Нощна тарифа</div>
+    <div class="value">{{ prices.night_eur_kwh|num(4) }}<small>€/kWh</small></div>
+    <div class="meta">енергия {{ prices.night_price|num(4) }} + мрежа {{ prices.network_price|num(4) }}, плюс ДДС</div>
+  </div>
+  <div class="kpi">
+    <div class="label">Реално средно, 12 месеца</div>
+    <div class="value">{{ prices.avg_eur_kwh|num(4) }}<small>€/kWh</small></div>
+    <div class="meta">сума по фактури / kWh, всички измерватели</div>
+  </div>
+  <div class="kpi">
+    <div class="label">Без нощна тарифа</div>
+    <div class="value">+{{ kpis.single_tariff_extra|num(0) }}<small>€</small></div>
+    <div class="meta">толкова повече за 12 месеца, ако нощните kWh бяха по дневна цена</div>
+  </div>
+</div>
+{% endif %}
+
+<div class="section-head"><h2>Последните 12 месеца</h2><span class="muted">{{ kpis.from }} – {{ kpis.to }}</span></div>
+<div class="grid kpis">
+  <div class="kpi"><div class="label">Консумация</div><div class="value">{{ kpis.kwh|num }}<small>kWh</small></div><div class="meta">по фактурите</div></div>
+  <div class="kpi"><div class="label">Платено</div><div class="value">{{ kpis.eur|num(0) }}<small>€</small></div><div class="meta">с ДДС</div></div>
+  <div class="kpi"><div class="label">Нощна консумация</div><div class="value">{{ (kpis.night_share * 100)|num(0) if kpis.night_share is not none else '—' }}<small>%</small></div><div class="meta">от всички kWh</div></div>
+  <div class="kpi"><div class="label">Дял на мрежата</div><div class="value">{{ (kpis.network_share * 100)|num(0) if kpis.network_share is not none else '—' }}<small>%</small></div><div class="meta">достъп и пренос от сумата без ДДС</div></div>
+</div>
+
+<div class="card">
+  <h2>Консумация по измерватели, kWh</h2>
+  <div class="chart-box"><canvas id="kwh" role="img" aria-label="Месечна консумация на ток по измерватели"></canvas></div>
+</div>
+
+<div class="card">
+  <h2>Къде отиват парите, €</h2>
+  <div class="chart-box"><canvas id="cost" role="img" aria-label="Месечна сума за ток по енергия, мрежа и ДДС"></canvas></div>
+</div>
+
+<div class="grid two">
+  <div class="card">
+    <h2>Цена на kWh по тарифи, €</h2>
+    <div class="chart-box"><canvas id="prices" role="img" aria-label="Дневна и нощна цена с мрежа и ДДС във времето"></canvas></div>
+  </div>
+  <div class="card">
+    <h2>Реална цена по измерватели, €/kWh</h2>
+    <div class="chart-box"><canvas id="effective" role="img" aria-label="Сума делено на kWh по измерватели"></canvas></div>
+  </div>
+  <div class="card">
+    <h2>Нощна консумация, %</h2>
+    <div class="chart-box"><canvas id="night" role="img" aria-label="Дял на нощната консумация по измерватели"></canvas></div>
+  </div>
+  <div class="card">
+    <h2>Средно на ден, kWh</h2>
+    <div class="chart-box"><canvas id="perday" role="img" aria-label="kWh на ден по измерватели, по дните в периода на фактурата"></canvas></div>
+  </div>
+</div>
+
+<div class="card flush">
+  <h2>Фактури · последни 12 месеца по измерватели</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr>
+        <th>Месец</th><th>Измервател</th><th class="num">Дни</th><th class="num">kWh</th><th class="num">kWh/ден</th>
+        <th class="num">Нощна</th><th class="num">Енергия €</th><th class="num">Мрежа €</th><th class="num">ДДС €</th>
+        <th class="num">Общо €</th><th class="num">€/kWh</th><th>Фактура</th>
+      </tr></thead>
+      <tbody>
+      {% for r in table %}
+        <tr>
+          <td>{{ r.period }}</td>
+          <td>{{ r.alias }}</td>
+          <td class="num">{{ r.days|num }}</td>
+          <td class="num">{{ r.total_kwh|num }}</td>
+          <td class="num">{{ r.kwh_per_day|num(1) }}</td>
+          <td class="num">{{ (r.night_share * 100)|num(0) ~ '%' if r.night_share is not none else '—' }}</td>
+          <td class="num">{{ r.energy_eur|num(2) }}</td>
+          <td class="num">{{ r.network_eur|num(2) }}</td>
+          <td class="num">{{ r.vat_eur|num(2) }}</td>
+          <td class="num"><strong>{{ r.amount_eur|num(2) }}</strong></td>
+          <td class="num">{{ r.eur_per_kwh|num(3) }}</td>
+          <td>{% for n in (r.invoice or '').split(', ') if n %}<a href="/invoices/{{ r.source }}/{{ n }}.pdf" target="_blank">{{ n }}</a>{{ ', ' if not loop.last }}{% endfor %}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+{% if chart.periods %}
+<script>
+const SPECS = [
+  ['bar', 'kwh', 'kwh', 'kWh', 0],
+  ['bar', 'cost', 'cost', '€', 2],
+  ['line', 'prices', 'prices', '€/kWh', 4],
+  ['line', 'effective', 'effective', '€/kWh', 3],
+  ['line', 'night', 'night_share', '%', 1, {percent: true}],
+  ['line', 'perday', 'per_day', 'kWh', 1],
+];
+</script>
+{% include "_utility_charts.html" %}
+{% endif %}
+{% endblock %}

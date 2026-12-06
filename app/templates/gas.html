@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+{% block title %}Газ{% endblock %}
+{% block content %}
+{% with title="Газ", sub="От фактурите на Овергаз · единичните цени са без ДДС, освен където пише друго", csv="/exports/gas_bills.csv" %}{% include "_utility_head.html" %}{% endwith %}
+{% if chart.periods %}
+
+{% if prices %}
+<div class="section-head"><h2>Текущи цени</h2><span class="muted">по фактурата за {{ prices.period }}</span></div>
+<div class="grid kpis">
+  <div class="kpi">
+    <div class="label">Цена на MWh с ДДС</div>
+    <div class="value">{{ prices.eur_mwh|num(2) }}<small>€/MWh</small></div>
+    <div class="meta">газ + разпределение + снабдяване, плюс ДДС</div>
+  </div>
+  <div class="kpi">
+    <div class="label">Реално средно, 12 месеца</div>
+    <div class="value">{{ prices.avg_eur_mwh|num(2) }}<small>€/MWh</small></div>
+    <div class="meta">сума по фактури / MWh, с всички такси</div>
+  </div>
+  <div class="kpi">
+    <div class="label">Самият газ</div>
+    <div class="value">{{ prices.gas_price|num(2) }}<small>€/MWh</small></div>
+    <div class="meta">разпределение {{ prices.dist_price|num(2) }} · снабдяване {{ prices.supply_price|num(2) }}</div>
+  </div>
+  <div class="kpi">
+    <div class="label">Калоричност</div>
+    <div class="value">{{ prices.calorific|num(2) }}<small>kWh/m³</small></div>
+    <div class="meta">1 m³ ≈ {{ ((prices.calorific or 0) * prices.eur_mwh / 1000)|num(3) }} € с ДДС</div>
+  </div>
+</div>
+{% endif %}
+
+<div class="section-head"><h2>Последните 12 месеца</h2><span class="muted">{{ kpis.from }} – {{ kpis.to }}</span></div>
+<div class="grid kpis">
+  <div class="kpi"><div class="label">Консумация</div><div class="value">{{ kpis.mwh|num(2) }}<small>MWh</small></div><div class="meta">{{ kpis.m3|num }} m³</div></div>
+  <div class="kpi"><div class="label">Платено</div><div class="value">{{ kpis.eur|num(0) }}<small>€</small></div><div class="meta">с ДДС, без кредитни известия</div></div>
+  <div class="kpi"><div class="label">Дял на самия газ</div><div class="value">{{ (kpis.gas_share * 100)|num(0) if kpis.gas_share is not none else '—' }}<small>%</small></div><div class="meta">останалото е разпределение, снабдяване и пренос</div></div>
+</div>
+
+<div class="card">
+  <h2>Консумация, MWh</h2>
+  <div class="chart-box"><canvas id="mwh" role="img" aria-label="Месечна консумация на газ"></canvas></div>
+</div>
+
+<div class="card">
+  <h2>Къде отиват парите, €</h2>
+  <div class="chart-box"><canvas id="cost" role="img" aria-label="Месечна сума за газ по пера"></canvas></div>
+</div>
+
+<div class="grid two">
+  <div class="card">
+    <h2>Единични цени без ДДС, €/MWh</h2>
+    <div class="chart-box"><canvas id="prices" role="img" aria-label="Цена на газа, разпределението и снабдяването във времето"></canvas></div>
+  </div>
+  <div class="card">
+    <h2>Реална цена с ДДС, €/MWh</h2>
+    <div class="chart-box"><canvas id="effective" role="img" aria-label="Сума делено на MWh, месеци над 0,1 MWh"></canvas></div>
+    <p class="muted" style="margin:8px 0 0;font-size:.8rem">Само месеци над 0,1 MWh, иначе фиксираните такси изкривяват мащаба.</p>
+  </div>
+  <div class="card">
+    <h2>Калоричност, kWh/m³</h2>
+    <div class="chart-box"><canvas id="calorific" role="img" aria-label="Калоричност на газа по фактури"></canvas></div>
+    <p class="muted" style="margin:8px 0 0;font-size:.8rem">Колко енергия има в кубик. Таксува се енергията, затова по-калоричен газ означава повече MWh за същите m³.</p>
+  </div>
+</div>
+
+<div class="card flush">
+  <h2>Фактури · последни 12 месеца</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr>
+        <th>Месец</th><th class="num">MWh</th><th class="num">m³</th><th class="num">kWh/m³</th>
+        <th class="num">Газ €</th><th class="num">Разпр. €</th><th class="num">Снабд. и пренос €</th><th class="num">ДДС €</th>
+        <th class="num">Общо €</th><th class="num">€/MWh</th><th>Фактура</th>
+      </tr></thead>
+      <tbody>
+      {% for r in table %}
+        <tr>
+          <td>{{ r.period }}</td>
+          <td class="num">{{ r.mwh|num(3) }}</td>
+          <td class="num">{{ r.m3|num }}</td>
+          <td class="num">{{ r.calorific|num(2) }}</td>
+          <td class="num">{{ r.gas_eur|num(2) }}</td>
+          <td class="num">{{ r.dist_eur|num(2) }}</td>
+          <td class="num">{{ ((r.supply_eur or 0) + (r.grid_eur or 0))|num(2) }}</td>
+          <td class="num">{{ r.vat_eur|num(2) }}</td>
+          <td class="num"><strong>{{ r.total_eur|num(2) }}</strong></td>
+          <td class="num">{{ r.eur_per_mwh|num(2) }}</td>
+          <td>{% for n in (r.invoice or '').split(', ') if n %}<a href="/invoices/{{ r.source }}/{{ n }}.pdf" target="_blank">{{ n }}</a>{{ ', ' if not loop.last }}{% endfor %}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+{% if chart.periods %}
+<script>
+const SPECS = [
+  ['bar', 'mwh', 'mwh', 'MWh', 3],
+  ['bar', 'cost', 'cost', '€', 2],
+  ['line', 'prices', 'prices', '€/MWh', 2],
+  ['line', 'effective', 'effective', '€/MWh', 2],
+  ['line', 'calorific', 'calorific', 'kWh/m³', 2, {zero: false}],
+];
+</script>
+{% include "_utility_charts.html" %}
+{% endif %}
+{% endblock %}

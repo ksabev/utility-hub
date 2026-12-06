@@ -1,0 +1,29 @@
+{% extends "settings_base.html" %}
+{% block title %}Експорти{% endblock %}
+{% block settings %}
+<p class="muted tab-intro">CSV с UTF-8 BOM, отварят се направо в Excel и Google Sheets</p>
+
+<div class="card flush">
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Таблица</th><th class="num">Редове</th><th>API</th><th></th></tr></thead>
+      <tbody>
+      {% for name, label in exports.items() %}
+        <tr>
+          <td><strong>{{ label }}</strong></td>
+          <td class="num">{{ counts[name] }}</td>
+          <td><code>/api/{{ name }}</code></td>
+          <td class="num"><a class="btn small primary" href="/exports/{{ name }}.csv">Свали CSV</a></td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="card">
+  <h2>Архив</h2>
+  <p class="muted">Пълно копие на базата: данни, измерватели, настройки и история. Паролите в него са криптирани с ключа на тази инсталация.</p>
+  <a class="btn" href="/exports/utility-hub.db">Свали базата (utility-hub.db)</a>
+</div>
+{% endblock %}

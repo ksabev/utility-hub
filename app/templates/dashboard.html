@@ -1,0 +1,150 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Табло</h1>
+    <div class="sub">Консумация и сметки по месеци</div>
+  </div>
+  <div class="actions">
+    {% set lr = status.last_run %}
+    {% if status.running %}<span class="badge warn"><span class="dot"></span>Обновява се</span>
+    {% elif lr and lr.ok %}<span class="badge good"><span class="dot"></span>Обновено {{ lr.finished_at[:16].replace('T', ' ') }}</span>
+    {% elif lr %}<a class="badge bad" href="/runs/{{ lr.id }}"><span class="dot"></span>Последното обновяване е с грешки</a>
+    {% endif %}
+    {% if status.next_run %}<span class="muted">Следващо: {{ status.next_run[:16].replace('T', ' ') }}</span>{% endif %}
+  </div>
+</div>
+
+{% if not has_sources %}
+<div class="card empty">
+  <h2>Още няма доставчици</h2>
+  <p>Добави акаунта си при Електрохолд, Овергаз или Софийска вода и данните ще се изтеглят автоматично.</p>
+  <a class="btn primary" href="/sources">Добави доставчик</a>
+</div>
+{% elif not chart.periods %}
+<div class="card empty">
+  <h2>Още няма данни</h2>
+  <p>Пусни обновяване, за да изтеглиш историята.</p>
+</div>
+{% else %}
+
+{% for w in windows if w.state in ('open', 'upcoming') %}
+<div class="notice {{ 'warn' if w.state == 'open' else '' }}">
+  <div>
+    <b>Самоотчет · {{ w.alias or w.meter_id }}</b>
+    {{ w.start[8:10] }}.{{ w.start[5:7] }} – {{ w.end[8:10] }}.{{ w.end[5:7] }}
+    <span class="muted">
+      {% if w.state == 'upcoming' %}· започва след {{ w.days_to_start }} {{ 'ден' if w.days_to_start == 1 else 'дни' }}
+      {% elif w.days_left == 0 %}· днес е последният ден
+      {% else %}· остават {{ w.days_left + 1 }} дни{% endif %}
+    </span>
+  </div>
+  <div class="actions">
+    {% if w.url %}<a class="btn small" href="{{ w.url }}" target="_blank" rel="noopener">Към портала</a>{% endif %}
+    {% if w.state == 'open' %}
+    <form method="post" action="/windows/{{ w.source_id }}/{{ w.meter_id|urlencode }}/{{ w.start }}/done">
+      <button class="btn small primary">Подаден</button>
+    </form>
+    {% endif %}
+  </div>
+</div>
+{% endfor %}
+
+<div class="grid kpis">
+  <div class="kpi">
+    <div class="label">Ток · {{ latest.period if latest else '—' }}</div>
+    <div class="value">{{ latest['Ток kWh']|num }}<small>kWh</small></div>
+    <div class="meta">{{ latest['Ток EUR']|num(2) if latest else '—' }} € по фактура</div>
+  </div>
+  <div class="kpi">
+    <div class="label">Газ · {{ latest_gas.period if latest_gas else '—' }}</div>
+    <div class="value">{{ latest_gas['Газ MWh']|num(2) if latest_gas else '—' }}<small>MWh</small></div>
+    <div class="meta">{{ latest_gas['Газ EUR']|num(2) if latest_gas else '—' }} €</div>
+  </div>
+  {% if latest_water %}
+  <div class="kpi">
+    <div class="label">Вода · {{ latest_water.period }}</div>
+    <div class="value">{{ latest_water['Вода m3']|num(0) }}<small>m³</small></div>
+    <div class="meta">{{ latest_water['Вода EUR']|num(2) }} €</div>
+  </div>
+  {% endif %}
+  <div class="kpi">
+    <div class="label">От началото на {{ year }}</div>
+    <div class="value">{{ ytd['Общо EUR']|num }}<small>€</small></div>
+    <div class="meta">ток {{ ytd['Ток EUR']|num }} € · газ {{ ytd['Газ EUR']|num }} €{% if latest_water %} · вода {{ ytd['Вода EUR']|num }} €{% endif %}</div>
+  </div>
+  <div class="kpi">
+    <div class="label">Ток от началото на {{ year }}</div>
+    <div class="value">{{ ytd['Ток kWh']|num }}<small>kWh</small></div>
+    <div class="meta">газ {{ ytd['Газ MWh']|num(2) }} MWh{% if latest_water %} · вода {{ ytd['Вода m3']|num(0) }} m³{% endif %}</div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="chart-head">
+    <h2 style="margin:0">Сметки, €</h2>
+    <div class="seg" id="range">
+      <button data-n="12">12 м</button><button data-n="24" class="on">24 м</button><button data-n="0">Всичко</button>
+    </div>
+  </div>
+  <div class="chart-box"><canvas id="eur" role="img" aria-label="Месечни сметки по измерватели и газ"></canvas></div>
+</div>
+
+<div class="card">
+  <h2><a class="more" href="/electricity">Ток, kWh по измерватели</a></h2>
+  <div class="chart-box"><canvas id="kwh" role="img" aria-label="Месечна консумация на ток по измерватели"></canvas></div>
+</div>
+
+{% if chart.has_gas %}
+<div class="card">
+  <h2><a class="more" href="/gas">Газ, MWh</a></h2>
+  <div class="chart-box"><canvas id="gas" role="img" aria-label="Месечна консумация на газ"></canvas></div>
+</div>
+{% endif %}
+
+{% if chart.has_water %}
+<div class="card">
+  <h2><a class="more" href="/water">Вода, m³</a></h2>
+  <div class="chart-box"><canvas id="water" role="img" aria-label="Месечна консумация на вода"></canvas></div>
+</div>
+{% endif %}
+
+<div class="card flush">
+  <h2>Последни 12 месеца</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr>{% for c in columns %}<th class="{{ 'num' if not loop.first }}">{{ 'Месец' if loop.first else c }}</th>{% endfor %}</tr></thead>
+      <tbody>
+      {% for r in overview %}
+        <tr>{% for c in columns %}
+          {% if loop.first %}<td>{{ r[c] }}</td>
+          {% else %}<td class="num">{{ r[c]|num(2 if ('EUR' in c or 'MWh' in c) else 0) }}</td>{% endif %}
+        {% endfor %}</tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+{% if chart.periods %}
+<script src="/static/vendor/chart.umd.min.js"></script>
+<script src="/static/charts.js?v={{ version }}"></script>
+<script>
+const DATA = {{ chart|tojson }};
+let charts = [];
+EH.range(24, n => {
+  charts.forEach(c => c.destroy());
+  const labels = EH.slice(DATA.periods, n), s = ds => ds.map(d => ({...d, data: EH.slice(d.data, n)}));
+  charts = [
+    EH.bar('kwh', labels, s(DATA.kwh), 'kWh', 0),
+    EH.bar('eur', labels, s(DATA.eur), '€', 2),
+  ];
+  if (DATA.has_gas) charts.push(EH.bar('gas', labels, s([{label: 'Газ', slot: DATA.gas_slot, data: DATA.gas_mwh}]), 'MWh', 2));
+  if (DATA.has_water) charts.push(EH.bar('water', labels, s([{label: 'Вода', slot: DATA.water_slot, data: DATA.water_m3}]), 'm³', 0));
+});
+</script>
+{% endif %}
+{% endblock %}

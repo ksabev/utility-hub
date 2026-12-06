@@ -1,0 +1,51 @@
+# Changelog
+
+## 0.7.0 (2026-12-06)
+- **Secrets at rest: AES-256-GCM** (was Fernet, AES-128-CBC + HMAC). Every stored value names its
+  algorithm (`enc:<alg>:…`), `CRYPTO_ALG` picks the one used for new values (`aes256gcm`, default, or
+  `chacha20poly1305`) and stored values are re-sealed on startup. Old Fernet values are read and migrated
+  automatically; the key file stays the same
+- README in Bulgarian and English, screenshots from demo data; `scripts/demo_data.py`
+- Logger names `utility_hub.*`
+
+## 0.6.0 (2026-12-05)
+- **API token** for `/api/*` (Settings → Integrations): Bearer auth, stored encrypted; empty = API open
+- `/api/ha` v2 for the [Home Assistant integration](https://github.com/ksabev/ha-utility-hub):
+  current prices, meters with stable ids, active self-reading windows
+
+## 0.5.0 (2026-12-05)
+- One tab per utility instead of the single analytics page: **Ток**, **Газ**, **Вода** (`/electricity`, `/gas`,
+  `/water`; `/analytics` redirects). Tabs appear only for utilities that have meters
+- Each tab opens with **current prices** incl. VAT: electricity day / night tariff (energy + network) and the
+  12-month real average; gas €/MWh; water €/m³ (`exports.current_prices()`, the source for the HA entities)
+- New charts: kWh per meter on the electricity tab, gas MWh and calorific value, water meter reading;
+  self-reading history table on the water tab
+- Navigation: Табло · Ток · Газ · Вода · Фактури · Настройки. Providers, exports and run history moved
+  under Настройки
+
+## 0.4.0 (2026-12-05)
+- **Софийска вода** provider: invoices + PDFs for every place of consumption (36 months), m³, tariff per
+  service (supply / sewer / treatment), reading type (estimated vs. real), BGN invoices converted
+- **Self-reading windows**: providers report them, ntfy push when a window opens and the day before it
+  closes (portal re-checked first, quiet if a reading is on record), "Подай" / "Подадох" buttons,
+  dashboard banner with "Подаден"
+- Water across the app: dashboard KPI + chart, bills chart, overview, analytics section (estimated vs.
+  real readings, tariff vs. €/m³), `/api/water`, CSV export, InfluxDB, `/api/ha`
+- ntfy: plain-word tags instead of emoji shortcodes (rendered as broken glyphs on small screens),
+  titles "Сметки: …"
+- Tests (pytest) for the water parsers and the reminder logic
+
+## 0.3.1 (2026-12-05)
+- Image/container `utility-hub`, DB file `utility-hub.db`
+- Removed the legacy cron scripts and the one-off legacy config importer
+- README
+
+## 0.3.0 (2026-10-23)
+- Overgas invoice PDFs parsed: gas/distribution/supply prices (€/MWh), grid fees, VAT; gas section in analytics
+
+## 0.2.0 (2026-10-23)
+- Electrohold invoice PDFs downloaded and parsed into tariff breakdown
+- Analytics and invoices pages; gas shown in MWh
+
+## 0.1.0 (2026-10-22)
+- Rewrite of the old Electrohold/Overgas → Google Sheets cron script as a standalone FastAPI + SQLite app with UI

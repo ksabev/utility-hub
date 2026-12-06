@@ -1,0 +1,21 @@
+version: "3.7"
+
+services:
+  utility-hub:
+    build: .
+    image: utility-hub:latest
+    container_name: utility-hub
+    restart: unless-stopped
+    ports:
+      - "8090:8080"
+    volumes:
+      - ./data:/data
+    environment:
+      TZ: Europe/Sofia
+      # Optional basic auth for UI + API
+      # AUTH_USER: admin
+      # AUTH_PASSWORD: change-me
+      # Optional: provide the encryption key instead of auto-generating data/secret.key
+      # SECRET_KEY: ...
+      # Encryption for stored secrets: aes256gcm (default) or chacha20poly1305
+      # CRYPTO_ALG: aes256gcm

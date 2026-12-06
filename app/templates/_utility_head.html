@@ -1,0 +1,21 @@
+{# Page head for a utility tab: title, subtitle, range selector #}
+<div class="page-head">
+  <div>
+    <h1>{{ title }}</h1>
+    <div class="sub">{{ sub }}</div>
+  </div>
+  {% if chart.periods %}
+  <div class="actions">
+    {% if csv %}<a class="btn small" href="{{ csv }}">Свали CSV</a>{% endif %}
+    <div class="seg" id="range">
+      <button data-n="12">12 м</button><button data-n="24" class="on">24 м</button><button data-n="0">Всичко</button>
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% if not chart.periods %}
+<div class="card empty">
+  <h2>Още няма данни</h2>
+  <p>Добави доставчик или пусни обновяване. Анализът се смята от PDF фактурите.</p>
+</div>
+{% endif %}

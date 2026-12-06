@@ -1,0 +1,32 @@
+{% extends "settings_base.html" %}
+{% block settings %}
+<div class="card">
+  <h2>Автоматично обновяване</h2>
+  <p class="muted">
+    Данните се теглят веднъж седмично. Фактурите излизат веднъж месечно, но не на точна дата, така че
+    седмица закъснение е най-лошият случай. Ако ти трябват веднага, има бутон „Обнови сега“. Записите се
+    обновяват на място, без да се дублират.
+  </p>
+  <form method="post" action="/settings/schedule">
+    <div class="field">
+      <label class="check"><input type="checkbox" name="enabled" {{ 'checked' if cfg.enabled }}> Включено</label>
+    </div>
+    <div class="field">
+      <label for="weekday">Ден</label>
+      <select id="weekday" name="weekday" style="max-width:220px">
+        {% for d in ['Понеделник', 'Вторник', 'Сряда', 'Четвъртък', 'Петък', 'Събота', 'Неделя'] %}
+        <option value="{{ loop.index0 }}" {{ 'selected' if cfg.weekday == loop.index0 }}>{{ d }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="field">
+      <label for="time">Час</label>
+      <input type="time" id="time" name="time" value="{{ cfg.time }}" style="max-width:160px">
+    </div>
+    <div class="actions">
+      <button class="btn primary">Запиши</button>
+      {% if next_run %}<span class="muted">Следващо: {{ next_run.strftime('%d.%m.%Y %H:%M') }}</span>{% endif %}
+    </div>
+  </form>
+</div>
+{% endblock %}

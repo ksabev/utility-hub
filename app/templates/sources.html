@@ -1,0 +1,40 @@
+{% extends "settings_base.html" %}
+{% block title %}Доставчици{% endblock %}
+{% block settings %}
+<p class="muted tab-intro">Акаунти, от които се теглят данните</p>
+
+{% if sources %}
+<div class="card flush">
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Име</th><th>Доставчик</th><th>Акаунт</th><th class="num">Измерватели</th><th>Статус</th><th></th></tr></thead>
+      <tbody>
+      {% for s in sources %}
+        <tr>
+          <td><a href="/sources/{{ s.id }}"><strong>{{ s.name }}</strong></a></td>
+          <td>{{ providers[s.provider].name if s.provider in providers else s.provider }}</td>
+          <td class="muted">{{ s.settings.get('email', '') }}</td>
+          <td class="num">{{ meter_counts.get(s.id, 0) }}</td>
+          <td>{% if s.enabled %}<span class="badge good">Активен</span>{% else %}<span class="badge">Спрян</span>{% endif %}</td>
+          <td class="num"><a class="btn small" href="/sources/{{ s.id }}">Настройки</a></td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+
+<div class="card">
+  <h2>Добави доставчик</h2>
+  <div class="provider-list">
+    {% for p in providers.values() %}
+    <a class="provider-card" href="/sources/new?provider={{ p.id }}">
+      <div class="kind">{{ kinds[p.kind] }}</div>
+      <h3>{{ p.name }}</h3>
+      <div class="muted">{{ p.description }}</div>
+    </a>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

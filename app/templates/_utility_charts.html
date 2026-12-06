@@ -1,0 +1,14 @@
+{# Chart.js bootstrap shared by the utility tabs. `specs` is set by the page:
+   [[kind, canvas id, data key, unit, digits, opts]] #}
+<script src="/static/vendor/chart.umd.min.js"></script>
+<script src="/static/charts.js?v={{ version }}"></script>
+<script>
+const DATA = {{ chart|tojson }};
+let charts = [];
+EH.range(24, n => {
+  charts.forEach(c => c.destroy());
+  const labels = EH.slice(DATA.periods, n), s = ds => ds.map(d => ({...d, data: EH.slice(d.data, n)}));
+  charts = SPECS.filter(([, id]) => document.getElementById(id))
+    .map(([kind, id, key, unit, digits, opts]) => EH[kind](id, labels, s(DATA[key]), unit, digits, opts));
+});
+</script>

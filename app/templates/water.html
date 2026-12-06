@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+{% block title %}Вода{% endblock %}
+{% block content %}
+{% with title="Вода", sub="От фактурите на Софийска вода", csv="/exports/water.csv" %}{% include "_utility_head.html" %}{% endwith %}
+{% if chart.periods %}
+
+{% if prices %}
+<div class="section-head"><h2>Текущи цени</h2><span class="muted">по фактурата за {{ prices.period }}</span></div>
+<div class="grid kpis">
+  <div class="kpi">
+    <div class="label">Цена на m³ с ДДС</div>
+    <div class="value">{{ prices.eur_m3|num(3) }}<small>€/m³</small></div>
+    <div class="meta">тарифа {{ prices.price|num(3) }} без ДДС, всички услуги</div>
+  </div>
+  <div class="kpi">
+    <div class="label">Реално средно, 12 месеца</div>
+    <div class="value">{{ prices.avg_eur_m3|num(3) }}<small>€/m³</small></div>
+    <div class="meta">сума по фактури / m³</div>
+  </div>
+  <div class="kpi">
+    <div class="label">Изчислени отчети</div>
+    <div class="value">{{ kpis.estimated }}<small>от {{ kpis.months }}</small></div>
+    <div class="meta">последен реален: {{ kpis.latest_real or 'няма' }}</div>
+  </div>
+  <div class="kpi">
+    <div class="label">Последните 12 месеца</div>
+    <div class="value">{{ kpis.m3|num(0) }}<small>m³</small></div>
+    <div class="meta">{{ kpis.eur|num(0) }} € с ДДС · {{ kpis.from }} – {{ kpis.to }}</div>
+  </div>
+</div>
+{% endif %}
+
+<div class="card">
+  <h2>Консумация по вид отчет, m³</h2>
+  <div class="chart-box"><canvas id="m3" role="img" aria-label="Месечна консумация на вода, изчислени и реални отчети"></canvas></div>
+  <p class="muted" style="margin:8px 0 0;font-size:.8rem">Изчисленият отчет е прогноза. Реалният изравнява грешката на всички прогнози преди него, затова самоотчетът всеки месец я държи малка.</p>
+</div>
+
+<div class="grid two">
+  <div class="card">
+    <h2>Цена, €/m³ с ДДС</h2>
+    <div class="chart-box"><canvas id="prices" role="img" aria-label="Тарифа и сметка на кубик във времето"></canvas></div>
+  </div>
+  <div class="card">
+    <h2>Показание на водомера, m³</h2>
+    <div class="chart-box"><canvas id="reading" role="img" aria-label="Показание на водомера по фактури"></canvas></div>
+  </div>
+</div>
+
+{% if windows %}
+<div class="card flush">
+  <h2>Самоотчети</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Период</th><th>Място</th><th>Състояние</th><th>Известия</th></tr></thead>
+      <tbody>
+      {% for w in windows %}
+        <tr>
+          <td>{{ w.start[8:10] }}.{{ w.start[5:7] }} – {{ w.end[8:10] }}.{{ w.end[5:7] }}.{{ w.end[:4] }}</td>
+          <td>{{ w.alias or w.meter_id }}</td>
+          <td>
+            {% if w.state == 'done' %}<span class="badge good">{{ 'подаден' if w.submitted else 'отбелязан като подаден' }}</span>
+            {% elif w.state == 'open' %}<span class="badge warn">отворен</span>
+            {% elif w.state == 'upcoming' %}<span class="badge">предстои</span>
+            {% else %}<span class="badge bad">изпуснат</span>{% endif %}
+          </td>
+          <td class="muted">
+            {% if w.notified_open %}отворен {{ w.notified_open[8:10] }}.{{ w.notified_open[5:7] }}{% endif %}
+            {% if w.notified_reminder %} · напомняне {{ w.notified_reminder[8:10] }}.{{ w.notified_reminder[5:7] }}{% endif %}
+            {% if not w.notified_open and not w.notified_reminder %}—{% endif %}
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+
+<div class="card flush">
+  <h2>Фактури · последни 12 месеца</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr>
+        <th>Месец</th><th class="num">m³</th><th class="num">Показание</th><th>Вид отчет</th>
+        <th class="num">Тарифа €/m³</th><th class="num">Без ДДС €</th><th class="num">ДДС €</th>
+        <th class="num">Общо €</th><th class="num">€/m³</th><th>Фактура</th>
+      </tr></thead>
+      <tbody>
+      {% for r in table %}
+        <tr>
+          <td>{{ r.period }}</td>
+          <td class="num">{{ r.m3|num }}</td>
+          <td class="num">{{ r.meter_reading|num }}</td>
+          <td>{% if r.estimated %}<span class="muted">{{ r.reading_type }}</span>{% else %}<strong>{{ r.reading_type or '—' }}</strong>{% endif %}</td>
+          <td class="num">{{ r.price|num(3) }}</td>
+          <td class="num">{{ r.net_eur|num(2) }}</td>
+          <td class="num">{{ r.vat_eur|num(2) }}</td>
+          <td class="num"><strong>{{ r.amount_eur|num(2) }}</strong></td>
+          <td class="num">{{ r.price_eur_m3|num(3) }}</td>
+          <td>{% for n in (r.invoice or '').split(', ') if n %}<a href="/invoices/{{ r.source }}/{{ n }}.pdf" target="_blank">{{ n }}</a>{{ ', ' if not loop.last }}{% endfor %}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+{% if chart.periods %}
+<script>
+const SPECS = [
+  ['bar', 'm3', 'm3', 'm³', 0],
+  ['line', 'prices', 'prices', '€/m³', 3],
+  ['line', 'reading', 'reading', 'm³', 0, {zero: false}],
+];
+</script>
+{% include "_utility_charts.html" %}
+{% endif %}
+{% endblock %}

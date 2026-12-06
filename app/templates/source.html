@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% block title %}{{ source.name if source else provider.name }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <div class="sub"><a href="/settings">Настройки</a> / <a href="/sources">Доставчици</a> /</div>
+    <h1>{{ source.name if source else 'Нов: ' ~ provider.name }}</h1>
+    <div class="sub">{{ provider.description }}</div>
+  </div>
+  {% if source %}
+  <form method="post" action="/sources/{{ source.id }}/run" class="actions">
+    <button class="btn" {{ 'disabled' if running }}>Изтегли само от този</button>
+  </form>
+  {% endif %}
+</div>
+
+<div class="card">
+  <h2>Акаунт</h2>
+  <form method="post" action="/sources/save" autocomplete="off">
+    <input type="hidden" name="provider" value="{{ provider.id }}">
+    {% if source %}<input type="hidden" name="source_id" value="{{ source.id }}">{% endif %}
+    <div class="field">
+      <label for="name">Име</label>
+      <input type="text" id="name" name="name" value="{{ source.name if source else provider.name }}">
+    </div>
+    {% for f in provider.fields %}
+    <div class="field">
+      <label for="f-{{ f.name }}">{{ f.label }}</label>
+      {% if f.secret %}
+        <input type="password" id="f-{{ f.name }}" name="{{ f.name }}" autocomplete="new-password"
+               placeholder="{{ '•••••••• (без промяна)' if source and source.settings.get(f.name) else '' }}">
+      {% else %}
+        <input type="{{ f.type }}" id="f-{{ f.name }}" name="{{ f.name }}"
+               value="{{ source.settings.get(f.name, '') if source else '' }}">
+      {% endif %}
+      {% if f.help %}<div class="help">{{ f.help }}</div>{% endif %}
+    </div>
+    {% endfor %}
+    <div class="field">
+      <label class="check"><input type="checkbox" name="enabled" {{ 'checked' if not source or source.enabled }}> Активен</label>
+    </div>
+    <div class="actions">
+      <button class="btn primary">Запиши</button>
+      <span class="muted">Паролите се пазят криптирани.</span>
+    </div>
+  </form>
+</div>
+
+{% if source %}
+<div class="card">
+  <h2>Измерватели</h2>
+  <p class="muted">
+    Измервателите се откриват автоматично от фактурите. Тук им даваш имена{% if provider.meter_meta_fields %} и допълнителни данни{% endif %}.
+  </p>
+  <form method="post" action="/sources/{{ source.id }}/meters">
+    <div class="table-wrap">
+      <table>
+        <thead><tr>
+          <th>Номер</th><th>Име</th>
+          {% for f in provider.meter_meta_fields %}<th>{{ f.label }}</th>{% endfor %}
+          <th></th>
+        </tr></thead>
+        <tbody>
+        {% for m in meters %}
+          <tr>
+            <td><code>{{ m.meter_id }}</code><input type="hidden" name="meter_id" value="{{ m.meter_id }}"></td>
+            <td><input type="text" name="alias__{{ m.meter_id }}" value="{{ m.alias }}"></td>
+            {% for f in provider.meter_meta_fields %}
+            <td><input type="text" name="{{ f.name }}__{{ m.meter_id }}" value="{{ m.meta.get(f.name, '') or '' }}" title="{{ f.help }}"></td>
+            {% endfor %}
+            <td class="num">
+              <button class="btn small danger" formaction="/sources/{{ source.id }}/meters/{{ m.meter_id }}/delete"
+                      onclick="return confirm('Да изтрия ли измервателя и всичките му данни?')">Изтрий</button>
+            </td>
+          </tr>
+        {% endfor %}
+        {% if provider.meter_meta_fields %}
+          <tr>
+            <td><input type="text" name="new_meter_id" placeholder="Нов номер"></td>
+            <td><input type="text" name="new_alias" placeholder="Име"></td>
+            {% for f in provider.meter_meta_fields %}
+            <td><input type="text" name="new_{{ f.name }}" placeholder="{{ f.label }}"></td>
+            {% endfor %}
+            <td></td>
+          </tr>
+        {% endif %}
+        </tbody>
+      </table>
+    </div>
+    {% for f in provider.meter_meta_fields %}{% if f.help %}<p class="muted" style="margin-top:12px">{{ f.label }}: {{ f.help }}</p>{% endif %}{% endfor %}
+    <div class="actions" style="margin-top:12px"><button class="btn primary">Запиши измервателите</button></div>
+  </form>
+</div>
+
+<div class="card">
+  <h2>Опасна зона</h2>
+  <form method="post" action="/sources/{{ source.id }}/delete"
+        onsubmit="return confirm('Изтриване на {{ source.name }} заедно с цялата история?')">
+    <button class="btn danger">Изтрий доставчика и данните му</button>
+  </form>
+</div>
+{% endif %}
+{% endblock %}

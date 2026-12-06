@@ -1,0 +1,42 @@
+{% extends "settings_base.html" %}
+{% block settings %}
+<div class="card">
+  <h2>ntfy</h2>
+  <p class="muted">Push известия през <a href="https://ntfy.sh" target="_blank" rel="noopener">ntfy</a>, публичен или self-hosted.</p>
+  <form method="post" action="/settings/notifications" autocomplete="off">
+    <div class="field">
+      <label for="url">URL на темата</label>
+      <input type="url" id="url" name="url" value="{{ cfg.url }}" placeholder="https://ntfy.sh/моята-тема">
+      <div class="help">Пълният адрес заедно с темата. При публичния ntfy.sh темата е видима за всеки, който я знае, така че ползвай нещо трудно за налучкване.</div>
+    </div>
+    <div class="field">
+      <label for="token">Access token</label>
+      <input type="password" id="token" name="token" autocomplete="new-password"
+             placeholder="{{ '•••••••• (без промяна)' if cfg.token else 'по избор' }}">
+      <div class="help">Само ако сървърът изисква автентикация (<code>tk_…</code>).</div>
+    </div>
+    <div class="field">
+      <label>Кога да известява</label>
+      <div class="radio-group">
+        <label><input type="radio" name="on" value="failure" {{ 'checked' if cfg.on == 'failure' }}> Само при грешка</label>
+        <label><input type="radio" name="on" value="always" {{ 'checked' if cfg.on == 'always' }}> След всяко обновяване</label>
+        <label><input type="radio" name="on" value="never" {{ 'checked' if cfg.on == 'never' }}> Никога</label>
+      </div>
+    </div>
+    <div class="field">
+      <label><input type="checkbox" name="windows_on" {{ 'checked' if cfg.windows }}> Известия за самоотчет</label>
+      <div class="help">Когато се отвори периодът за самоотчет (например при Софийска вода) и ден преди края му, ако още няма подаден. Не зависи от „Кога да известява“.</div>
+    </div>
+    <div class="field">
+      <label for="app_url">Адрес на Utility Hub</label>
+      <input type="url" id="app_url" name="app_url" value="{{ cfg.app_url }}" placeholder="http://utilities.local:8090">
+      <div class="help">По избор. Ако е попълнен, известието за самоотчет има бутон „Подадох“, който спира напомнянето. Телефонът трябва да стига до този адрес.</div>
+    </div>
+    <div class="actions">
+      <button class="btn primary" name="action" value="save">Запиши</button>
+      <button class="btn" name="action" value="test">Запиши и изпрати тест</button>
+      {% if cfg.token %}<button class="btn danger" name="action" value="clear_token">Махни token-а</button>{% endif %}
+    </div>
+  </form>
+</div>
+{% endblock %}
