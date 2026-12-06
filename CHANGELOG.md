@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.9.0 (2026-12-06)
+- **Full backup and restore** (Настройки → Експорти): one `tar.gz` with the database, the encryption key and
+  the invoice PDFs; restoring replaces the data and keeps the previous files in `pre-restore-<time>/`.
+  Moves an installation between machines, e.g. from Docker to the Home Assistant app, passwords included.
+  The archive is checked first (only known files, no path tricks, a valid Utility Hub database)
+- After a restore the HA app re-announces itself, so the integration gets the restored API token
+
 ## 0.8.3 (2026-12-06)
 - HA app: the integrations and exports pages work under ingress; the API addresses shown for Grafana / Home
   Assistant are the app's internal address, not the ingress URL

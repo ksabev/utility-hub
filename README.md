@@ -71,6 +71,9 @@ DATA_DIR=./demo uvicorn app.main:app --port 8090
 ([ha-utility-hub](https://github.com/ksabev/ha-utility-hub), през HACS) се открива сам, с готов адрес и
 API token. Данните влизат в backup-ите на Home Assistant.
 
+**Местене** (например от Docker в app-а на Home Assistant): *Настройки → Експорти → Свали пълен архив* на
+старата инсталация, *Възстанови* на новата. Архивът носи базата, ключа и PDF-ите, така че паролите остават.
+
 Всичко се пази в `./data`:
 
 | Файл | Какво е |
@@ -190,6 +193,10 @@ DATA_DIR=./demo uvicorn app.main:app --port 8090
 install **Utility Hub**. It opens from the sidebar, behind Home Assistant's login. The integration
 ([ha-utility-hub](https://github.com/ksabev/ha-utility-hub), via HACS) is discovered automatically, with
 the address and API token filled in. Its data is part of Home Assistant's backups.
+
+**Moving** (e.g. from Docker to the Home Assistant app): *Settings → Exports → full backup* on the old
+installation, *restore* on the new one. The archive carries the database, the key and the PDFs, so stored
+passwords keep working.
 
 All state lives in `./data`:
 

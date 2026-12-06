@@ -13,14 +13,14 @@ from contextlib import asynccontextmanager
 from datetime import datetime
 from pathlib import Path
 
-from fastapi import FastAPI, Form, HTTPException, Request
+from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile
 from fastapi.responses import (FileResponse, HTMLResponse, JSONResponse, PlainTextResponse,
                                RedirectResponse, Response)
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from starlette.background import BackgroundTask
 
-from . import __version__, addon, db, exports, notify, runner, scheduler, windows
+from . import __version__, addon, backup, db, exports, notify, runner, scheduler, windows
 from .config import AUTH_PASSWORD, AUTH_USER, DB_PATH, INGRESS, provider_dir
 from .outputs import influx
 from .providers import PROVIDERS
@@ -653,6 +653,42 @@ def export_db():
     stamp = datetime.now().strftime("%Y%m%d")
     return FileResponse(tmp, filename=f"utility-hub-{stamp}.db", media_type="application/x-sqlite3",
                         background=BackgroundTask(tmp.unlink, missing_ok=True))
+
+
+@app.get("/exports/backup.tar.gz")
+def export_backup():
+    """Database + encryption key + invoice PDFs, for moving the installation."""
+    tmp = Path(tempfile.mkstemp(suffix=".tar.gz")[1])
+    backup.create(tmp)
+    stamp = datetime.now().strftime("%Y%m%d")
+    return FileResponse(tmp, filename=f"utility-hub-backup-{stamp}.tar.gz", media_type="application/gzip",
+                        background=BackgroundTask(tmp.unlink, missing_ok=True))
+
+
+@app.post("/settings/restore")
+async def restore_backup(archive: UploadFile = File(...)):
+    if runner.is_running():
+        return back("/exports", err="Тече обновяване, опитай след малко")
+    tmp = Path(tempfile.mkstemp(suffix=".tar.gz")[1])
+    try:
+        with tmp.open("wb") as f:
+            while chunk := await archive.read(1 << 20):
+                f.write(chunk)
+        try:
+            res = await asyncio.to_thread(backup.restore, tmp)
+        except backup.RestoreError as e:
+            return back("/exports", err=str(e))
+    finally:
+        tmp.unlink(missing_ok=True)
+    try:
+        await asyncio.to_thread(addon.announce)     # the API token may have changed
+    except Exception as e:
+        logging.getLogger("utility_hub.addon").warning(f"Home Assistant discovery failed: {e}")
+    msg = f"Възстановено: {res['sources']} доставчика. Предишните данни са в {res['previous']}"
+    if res["unreadable"]:
+        return back("/exports", err=msg + ". Паролите на " + ", ".join(res["unreadable"]) +
+                    " не се четат (архивът е без ключа си): въведи ги наново")
+    return back("/exports", msg=msg)
 
 
 # ---------------------------------------------------------------- API

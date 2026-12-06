@@ -23,7 +23,22 @@
 
 <div class="card">
   <h2>Архив</h2>
-  <p class="muted">Пълно копие на базата: данни, измерватели, настройки и история. Паролите в него са криптирани с ключа на тази инсталация.</p>
-  <a class="btn" href="{{ base }}/exports/utility-hub.db">Свали базата (utility-hub.db)</a>
+  <p class="muted">Пълен архив: базата, ключът за шифроване и PDF фактурите. С него се мести инсталация, например от
+    Docker в app-а на Home Assistant. <strong>Съдържа ключа, с който се отварят паролите: пази го като парола.</strong></p>
+  <div class="actions">
+    <a class="btn primary" href="{{ base }}/exports/backup.tar.gz">Свали пълен архив</a>
+    <a class="btn" href="{{ base }}/exports/utility-hub.db">Само базата (utility-hub.db)</a>
+  </div>
+</div>
+
+<div class="card">
+  <h2>Възстановяване</h2>
+  <p class="muted">Заменя всички данни тук с тези от архива. Текущите се запазват в папка <code>pre-restore-…</code>
+    в директорията с данни.</p>
+  <form method="post" action="{{ base }}/settings/restore" enctype="multipart/form-data" class="actions"
+        onsubmit="return confirm('Всички данни тук ще бъдат заменени с тези от архива. Продължаваме?')">
+    <input type="file" name="archive" accept=".tar.gz,.tgz,application/gzip" required>
+    <button class="btn danger">Възстанови</button>
+  </form>
 </div>
 {% endblock %}
