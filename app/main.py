@@ -2,6 +2,7 @@
 import asyncio
 import base64
 import logging
+import re
 import secrets
 import sqlite3
 import tempfile
@@ -17,8 +18,8 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from starlette.background import BackgroundTask
 
-from . import __version__, db, exports, notify, runner, scheduler, windows
-from .config import AUTH_PASSWORD, AUTH_USER, DB_PATH, provider_dir
+from . import __version__, addon, db, exports, notify, runner, scheduler, windows
+from .config import AUTH_PASSWORD, AUTH_USER, DB_PATH, INGRESS, INGRESS_PROXY, provider_dir
 from .outputs import influx
 from .providers import PROVIDERS
 from .providers.base import KINDS
@@ -32,6 +33,10 @@ SERIES = 8  # categorical palette slots, see static/app.css
 async def lifespan(app):
     db.init()
     task = asyncio.create_task(scheduler.loop())
+    try:
+        await asyncio.to_thread(addon.announce)
+    except Exception as e:
+        logging.getLogger("utility_hub.addon").warning(f"Home Assistant discovery failed: {e}")
     yield
     task.cancel()
 
@@ -77,7 +82,44 @@ async def basic_auth(request: Request, call_next):
     return await call_next(request)
 
 
+class IngressPath:
+    """Home Assistant ingress serves the app under /api/hassio_ingress/<token>/
+    and says so in X-Ingress-Path. Trusted only from the Supervisor's proxy and
+    only when running as a Home Assistant app (UH_INGRESS=1): the prefix goes
+    into root_path (templates prepend it as `base`) and is added to redirects."""
+
+    def __init__(self, app):
+        self.app = app
+
+    async def __call__(self, scope, receive, send):
+        prefix = ""
+        if scope["type"] == "http" and INGRESS:
+            client = (scope.get("client") or ("", 0))[0]
+            header = dict(scope.get("headers") or []).get(b"x-ingress-path", b"").decode()
+            if client == INGRESS_PROXY and re.fullmatch(r"/api/hassio_ingress/[A-Za-z0-9_-]+", header):
+                prefix = header
+        if not prefix:
+            return await self.app(scope, receive, send)
+        scope = {**scope, "root_path": prefix}
+
+        async def send_prefixed(message):
+            if message["type"] == "http.response.start":
+                headers = []
+                for k, v in message.get("headers", []):
+                    if k == b"location" and v.startswith(b"/") and not v.startswith(prefix.encode()):
+                        v = prefix.encode() + v
+                    headers.append((k, v))
+                message = {**message, "headers": headers}
+            await send(message)
+
+        return await self.app(scope, receive, send_prefixed)
+
+
+app.add_middleware(IngressPath)
+
+
 def render(request, name, **ctx):
+    ctx.setdefault("base", request.scope.get("root_path", ""))
     ctx.setdefault("running", runner.is_running())
     ctx.setdefault("nav_kinds", available_kinds())
     ctx.setdefault("flash", request.query_params.get("msg"))

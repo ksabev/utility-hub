@@ -6,7 +6,7 @@
   </div>
   {% if chart.periods %}
   <div class="actions">
-    {% if csv %}<a class="btn small" href="{{ csv }}">Свали CSV</a>{% endif %}
+    {% if csv %}<a class="btn small" href="{{ base }}{{ csv }}">Свали CSV</a>{% endif %}
     <div class="seg" id="range">
       <button data-n="12">12 м</button><button data-n="24" class="on">24 м</button><button data-n="0">Всичко</button>
     </div>

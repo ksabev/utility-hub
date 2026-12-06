@@ -86,7 +86,7 @@
           <td class="num">{{ r.vat_eur|num(2) }}</td>
           <td class="num"><strong>{{ r.total_eur|num(2) }}</strong></td>
           <td class="num">{{ r.eur_per_mwh|num(2) }}</td>
-          <td>{% for n in (r.invoice or '').split(', ') if n %}<a href="/invoices/{{ r.source }}/{{ n }}.pdf" target="_blank">{{ n }}</a>{{ ', ' if not loop.last }}{% endfor %}</td>
+          <td>{% for n in (r.invoice or '').split(', ') if n %}<a href="{{ base }}/invoices/{{ r.source }}/{{ n }}.pdf" target="_blank">{{ n }}</a>{{ ', ' if not loop.last }}{% endfor %}</td>
         </tr>
       {% endfor %}
       </tbody>

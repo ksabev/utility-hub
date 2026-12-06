@@ -3,7 +3,7 @@
 {% block content %}
 <div class="page-head">
   <div>
-    <div class="sub"><a href="/settings">Настройки</a> / <a href="/runs">История</a> /</div>
+    <div class="sub"><a href="{{ base }}/settings">Настройки</a> / <a href="{{ base }}/runs">История</a> /</div>
     <h1>Обновяване #{{ run.id }}</h1>
     <div class="sub">{{ run.started_at.replace('T', ' ') }} → {{ (run.finished_at or '…').replace('T', ' ') }}</div>
   </div>

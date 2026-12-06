@@ -30,6 +30,8 @@ jobs:
         run: |
           v=$(python -c "import app; print(app.__version__)")
           test "v$v" = "$GITHUB_REF_NAME" || { echo "tag $GITHUB_REF_NAME != app version $v"; exit 1; }
+          a=$(sed -n 's/^version: *"\(.*\)"/\1/p' ha-app/config.yaml)
+          test "$a" = "$v" || { echo "ha-app/config.yaml version $a != app version $v"; exit 1; }
           scripts/release-notes.sh "$v" >/dev/null
 
   image:

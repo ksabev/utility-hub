@@ -7,7 +7,7 @@
     седмица закъснение е най-лошият случай. Ако ти трябват веднага, има бутон „Обнови сега“. Записите се
     обновяват на място, без да се дублират.
   </p>
-  <form method="post" action="/settings/schedule">
+  <form method="post" action="{{ base }}/settings/schedule">
     <div class="field">
       <label class="check"><input type="checkbox" name="enabled" {{ 'checked' if cfg.enabled }}> Включено</label>
     </div>

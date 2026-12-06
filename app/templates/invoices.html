@@ -23,10 +23,10 @@
           <td>{{ d.period }}</td>
           <td>{{ d.alias or d.meter_id }}</td>
           <td class="muted">{{ d.source_name }}</td>
-          <td><a href="/invoices/{{ d.source_id }}/{{ d.number }}.pdf" target="_blank">{{ d.number }}</a></td>
+          <td><a href="{{ base }}/invoices/{{ d.source_id }}/{{ d.number }}.pdf" target="_blank">{{ d.number }}</a></td>
           <td class="muted">{{ d.issued or '—' }}</td>
           <td class="num">{{ d.amount_eur|num(2) }}</td>
-          <td class="num"><a class="btn small" href="/invoices/{{ d.source_id }}/{{ d.number }}.pdf?download=1">Свали</a></td>
+          <td class="num"><a class="btn small" href="{{ base }}/invoices/{{ d.source_id }}/{{ d.number }}.pdf?download=1">Свали</a></td>
         </tr>
       {% endfor %}
       </tbody>

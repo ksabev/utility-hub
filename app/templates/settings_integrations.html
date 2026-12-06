@@ -11,7 +11,7 @@
   {% else %}
   <div class="alert bad" style="margin:0 0 12px">Няма token: API-то е отворено.</div>
   {% endif %}
-  <form method="post" action="/settings/integrations/api-token" class="actions">
+  <form method="post" action="{{ base }}/settings/integrations/api-token" class="actions">
     <button class="btn primary" name="action" value="generate"
       {% if api.token %}onclick="return confirm('Старият token спира да работи. Продължаваме?')"{% endif %}>
       {{ 'Нов token' if api.token else 'Създай token' }}</button>
@@ -47,7 +47,7 @@
 <div class="card">
   <h2>InfluxDB v2</h2>
   <p class="muted">По избор. След всяко обновяване пише цялата история в bucket. Повторният запис презаписва, не дублира. Bucket-ът трябва да е с retention <b>never</b>, иначе Influx отказва старите месеци.</p>
-  <form method="post" action="/settings/integrations/influx" autocomplete="off">
+  <form method="post" action="{{ base }}/settings/integrations/influx" autocomplete="off">
     <div class="field"><label class="check"><input type="checkbox" name="enabled" {{ 'checked' if influx.enabled }}> Включено</label></div>
     <div class="field"><label for="i-url">URL</label><input type="url" id="i-url" name="url" value="{{ influx.url }}" placeholder="http://influxdb:8086"></div>
     <div class="field"><label for="i-org">Организация</label><input type="text" id="i-org" name="org" value="{{ influx.org }}"></div>

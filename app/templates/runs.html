@@ -3,7 +3,7 @@
 {% block settings %}
 <p class="muted tab-intro">Последните 50</p>
 
-<div {% if running %}hx-get="/runs" hx-trigger="every 3s" hx-select="main" hx-target="main" hx-swap="outerHTML"{% endif %}>
+<div {% if running %}hx-get="{{ base }}/runs" hx-trigger="every 3s" hx-select="main" hx-target="main" hx-swap="outerHTML"{% endif %}>
 {% if runs %}
 <div class="card flush">
   <div class="table-wrap">
@@ -12,7 +12,7 @@
       <tbody>
       {% for r in runs %}
         <tr>
-          <td><a href="/runs/{{ r.id }}">{{ r.id }}</a></td>
+          <td><a href="{{ base }}/runs/{{ r.id }}">{{ r.id }}</a></td>
           <td>{{ r.started_at.replace('T', ' ') }}</td>
           <td class="muted">{{ {'manual': 'ръчно', 'schedule': 'по график', 'startup': 'при старт'}.get(r.trigger, r.trigger) }}</td>
           <td>

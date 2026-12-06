@@ -3,12 +3,12 @@
 {% block content %}
 <div class="page-head">
   <div>
-    <div class="sub"><a href="/settings">Настройки</a> / <a href="/sources">Доставчици</a> /</div>
+    <div class="sub"><a href="{{ base }}/settings">Настройки</a> / <a href="{{ base }}/sources">Доставчици</a> /</div>
     <h1>{{ source.name if source else 'Нов: ' ~ provider.name }}</h1>
     <div class="sub">{{ provider.description }}</div>
   </div>
   {% if source %}
-  <form method="post" action="/sources/{{ source.id }}/run" class="actions">
+  <form method="post" action="{{ base }}/sources/{{ source.id }}/run" class="actions">
     <button class="btn" {{ 'disabled' if running }}>Изтегли само от този</button>
   </form>
   {% endif %}
@@ -16,7 +16,7 @@
 
 <div class="card">
   <h2>Акаунт</h2>
-  <form method="post" action="/sources/save" autocomplete="off">
+  <form method="post" action="{{ base }}/sources/save" autocomplete="off">
     <input type="hidden" name="provider" value="{{ provider.id }}">
     {% if source %}<input type="hidden" name="source_id" value="{{ source.id }}">{% endif %}
     <div class="field">
@@ -52,7 +52,7 @@
   <p class="muted">
     Измервателите се откриват автоматично от фактурите. Тук им даваш имена{% if provider.meter_meta_fields %} и допълнителни данни{% endif %}.
   </p>
-  <form method="post" action="/sources/{{ source.id }}/meters">
+  <form method="post" action="{{ base }}/sources/{{ source.id }}/meters">
     <div class="table-wrap">
       <table>
         <thead><tr>
@@ -69,7 +69,7 @@
             <td><input type="text" name="{{ f.name }}__{{ m.meter_id }}" value="{{ m.meta.get(f.name, '') or '' }}" title="{{ f.help }}"></td>
             {% endfor %}
             <td class="num">
-              <button class="btn small danger" formaction="/sources/{{ source.id }}/meters/{{ m.meter_id }}/delete"
+              <button class="btn small danger" formaction="{{ base }}/sources/{{ source.id }}/meters/{{ m.meter_id }}/delete"
                       onclick="return confirm('Да изтрия ли измервателя и всичките му данни?')">Изтрий</button>
             </td>
           </tr>
@@ -94,7 +94,7 @@
 
 <div class="card">
   <h2>Опасна зона</h2>
-  <form method="post" action="/sources/{{ source.id }}/delete"
+  <form method="post" action="{{ base }}/sources/{{ source.id }}/delete"
         onsubmit="return confirm('Изтриване на {{ source.name }} заедно с цялата история?')">
     <button class="btn danger">Изтрий доставчика и данните му</button>
   </form>

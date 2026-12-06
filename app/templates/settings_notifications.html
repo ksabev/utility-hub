@@ -3,7 +3,7 @@
 <div class="card">
   <h2>ntfy</h2>
   <p class="muted">Push известия през <a href="https://ntfy.sh" target="_blank" rel="noopener">ntfy</a>, публичен или self-hosted.</p>
-  <form method="post" action="/settings/notifications" autocomplete="off">
+  <form method="post" action="{{ base }}/settings/notifications" autocomplete="off">
     <div class="field">
       <label for="url">URL на темата</label>
       <input type="url" id="url" name="url" value="{{ cfg.url }}" placeholder="https://ntfy.sh/моята-тема">

@@ -1,7 +1,7 @@
 {# Chart.js bootstrap shared by the utility tabs. `specs` is set by the page:
    [[kind, canvas id, data key, unit, digits, opts]] #}
-<script src="/static/vendor/chart.umd.min.js"></script>
-<script src="/static/charts.js?v={{ version }}"></script>
+<script src="{{ base }}/static/vendor/chart.umd.min.js"></script>
+<script src="{{ base }}/static/charts.js?v={{ version }}"></script>
 <script>
 const DATA = {{ chart|tojson }};
 let charts = [];

@@ -9,7 +9,7 @@
     {% set lr = status.last_run %}
     {% if status.running %}<span class="badge warn"><span class="dot"></span>Обновява се</span>
     {% elif lr and lr.ok %}<span class="badge good"><span class="dot"></span>Обновено {{ lr.finished_at[:16].replace('T', ' ') }}</span>
-    {% elif lr %}<a class="badge bad" href="/runs/{{ lr.id }}"><span class="dot"></span>Последното обновяване е с грешки</a>
+    {% elif lr %}<a class="badge bad" href="{{ base }}/runs/{{ lr.id }}"><span class="dot"></span>Последното обновяване е с грешки</a>
     {% endif %}
     {% if status.next_run %}<span class="muted">Следващо: {{ status.next_run[:16].replace('T', ' ') }}</span>{% endif %}
   </div>
@@ -19,7 +19,7 @@
 <div class="card empty">
   <h2>Още няма доставчици</h2>
   <p>Добави акаунта си при Електрохолд, Овергаз или Софийска вода и данните ще се изтеглят автоматично.</p>
-  <a class="btn primary" href="/sources">Добави доставчик</a>
+  <a class="btn primary" href="{{ base }}/sources">Добави доставчик</a>
 </div>
 {% elif not chart.periods %}
 <div class="card empty">
@@ -42,7 +42,7 @@
   <div class="actions">
     {% if w.url %}<a class="btn small" href="{{ w.url }}" target="_blank" rel="noopener">Към портала</a>{% endif %}
     {% if w.state == 'open' %}
-    <form method="post" action="/windows/{{ w.source_id }}/{{ w.meter_id|urlencode }}/{{ w.start }}/done">
+    <form method="post" action="{{ base }}/windows/{{ w.source_id }}/{{ w.meter_id|urlencode }}/{{ w.start }}/done">
       <button class="btn small primary">Подаден</button>
     </form>
     {% endif %}
@@ -91,20 +91,20 @@
 </div>
 
 <div class="card">
-  <h2><a class="more" href="/electricity">Ток, kWh по измерватели</a></h2>
+  <h2><a class="more" href="{{ base }}/electricity">Ток, kWh по измерватели</a></h2>
   <div class="chart-box"><canvas id="kwh" role="img" aria-label="Месечна консумация на ток по измерватели"></canvas></div>
 </div>
 
 {% if chart.has_gas %}
 <div class="card">
-  <h2><a class="more" href="/gas">Газ, MWh</a></h2>
+  <h2><a class="more" href="{{ base }}/gas">Газ, MWh</a></h2>
   <div class="chart-box"><canvas id="gas" role="img" aria-label="Месечна консумация на газ"></canvas></div>
 </div>
 {% endif %}
 
 {% if chart.has_water %}
 <div class="card">
-  <h2><a class="more" href="/water">Вода, m³</a></h2>
+  <h2><a class="more" href="{{ base }}/water">Вода, m³</a></h2>
   <div class="chart-box"><canvas id="water" role="img" aria-label="Месечна консумация на вода"></canvas></div>
 </div>
 {% endif %}
@@ -130,8 +130,8 @@
 
 {% block scripts %}
 {% if chart.periods %}
-<script src="/static/vendor/chart.umd.min.js"></script>
-<script src="/static/charts.js?v={{ version }}"></script>
+<script src="{{ base }}/static/vendor/chart.umd.min.js"></script>
+<script src="{{ base }}/static/charts.js?v={{ version }}"></script>
 <script>
 const DATA = {{ chart|tojson }};
 let charts = [];

@@ -1,0 +1,4 @@
+network:
+  8080/tcp: >-
+    Direct access to the web UI and API without Home Assistant's login. Off by default; the app is
+    reachable from the sidebar and Home Assistant talks to it internally.

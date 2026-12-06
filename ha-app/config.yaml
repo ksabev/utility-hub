@@ -1,0 +1,24 @@
+name: Utility Hub
+version: "0.8.0"
+slug: utility_hub
+description: Utility bills from Electrohold, Overgas and Sofiyska voda, with tariff prices for the Energy dashboard
+url: https://github.com/ksabev/utility-hub
+arch:
+  - amd64
+  - aarch64
+image: ghcr.io/ksabev/utility-hub
+init: false
+startup: application
+boot: auto
+ingress: true
+ingress_port: 8080
+panel_icon: mdi:home-lightning-bolt-outline
+panel_title: Utility Hub
+hassio_api: true
+discovery:
+  - utility_hub
+environment:
+  UH_INGRESS: "1"
+ports:
+  8080/tcp: null
+watchdog: http://[HOST]:[PORT:8080]/health

@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.8.0 (2026-12-06)
+- **Home Assistant app**: add `https://github.com/ksabev/utility-hub` as an app repository. Opens from the
+  sidebar through ingress (behind Home Assistant's login, no open port), data in Home Assistant's backups,
+  and announces itself so the integration is discovered with the address and API token filled in
+- Ingress support: every internal link and redirect carries the ingress prefix; `X-Ingress-Path` is
+  trusted only from the Supervisor's proxy and only when running as the app (`UH_INGRESS=1`)
+- The container starts as root only to take ownership of the data dir, then runs as `hub` (uid 1000)
+
 ## 0.7.1 (2026-12-06)
 - Container image on GHCR (`ghcr.io/ksabev/utility-hub`, amd64 + arm64), built by CI on every push to
   main (`edge`) and tag (`0.7.1`, `0.7`); GitHub Releases created from tags with these notes

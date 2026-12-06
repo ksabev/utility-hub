@@ -64,6 +64,13 @@ DATA_DIR=./demo python -m scripts.demo_data
 DATA_DIR=./demo uvicorn app.main:app --port 8090
 ```
 
+### Като app в Home Assistant
+
+*Settings → Apps → App store → ⋮ → Repositories* → добави `https://github.com/ksabev/utility-hub` и
+инсталирай **Utility Hub**. Отваря се от страничното меню, зад login-а на Home Assistant. Integration-ът
+([ha-utility-hub](https://github.com/ksabev/ha-utility-hub), през HACS) се открива сам, с готов адрес и
+API token. Данните влизат в backup-ите на Home Assistant.
+
 Всичко се пази в `./data`:
 
 | Файл | Какво е |
@@ -176,6 +183,13 @@ To look around with made-up data first:
 DATA_DIR=./demo python -m scripts.demo_data
 DATA_DIR=./demo uvicorn app.main:app --port 8090
 ```
+
+### As a Home Assistant app
+
+*Settings → Apps → App store → ⋮ → Repositories* → add `https://github.com/ksabev/utility-hub` and
+install **Utility Hub**. It opens from the sidebar, behind Home Assistant's login. The integration
+([ha-utility-hub](https://github.com/ksabev/ha-utility-hub), via HACS) is discovered automatically, with
+the address and API token filled in. Its data is part of Home Assistant's backups.
 
 All state lives in `./data`:
 

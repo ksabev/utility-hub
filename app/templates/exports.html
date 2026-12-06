@@ -13,7 +13,7 @@
           <td><strong>{{ label }}</strong></td>
           <td class="num">{{ counts[name] }}</td>
           <td><code>/api/{{ name }}</code></td>
-          <td class="num"><a class="btn small primary" href="/exports/{{ name }}.csv">Свали CSV</a></td>
+          <td class="num"><a class="btn small primary" href="{{ base }}/exports/{{ name }}.csv">Свали CSV</a></td>
         </tr>
       {% endfor %}
       </tbody>
@@ -24,6 +24,6 @@
 <div class="card">
   <h2>Архив</h2>
   <p class="muted">Пълно копие на базата: данни, измерватели, настройки и история. Паролите в него са криптирани с ключа на тази инсталация.</p>
-  <a class="btn" href="/exports/utility-hub.db">Свали базата (utility-hub.db)</a>
+  <a class="btn" href="{{ base }}/exports/utility-hub.db">Свали базата (utility-hub.db)</a>
 </div>
 {% endblock %}
