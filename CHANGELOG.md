@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.8.3 (2026-12-06)
+- HA app: the integrations and exports pages work under ingress; the API addresses shown for Grafana / Home
+  Assistant are the app's internal address, not the ingress URL
+
 ## 0.8.2 (2026-12-06)
 - HA app: static files load under ingress (the request path now includes the prefix, as ASGI expects)
 - HA app: pages under ingress are not mistaken for the API: auth checks use the path without the prefix

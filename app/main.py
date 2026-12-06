@@ -2,8 +2,10 @@
 import asyncio
 import base64
 import logging
+import os
 import re
 import secrets
+import socket
 import sqlite3
 import tempfile
 import threading
@@ -586,7 +588,15 @@ def schedule_save(time: str = Form("07:00"), weekday: int = Form(0), enabled: st
 def integrations_page(request: Request):
     return render(request, "settings_integrations.html", tab="integrations",
                   influx=db.get_setting("influx"), api=db.get_setting("api"),
-                  base=str(request.base_url).rstrip("/"))
+                  public_url=_public_url(request))
+
+
+def _public_url(request):
+    """The address other services use for the API: under ingress that is the
+    app's own address on Home Assistant's internal network, not the ingress URL."""
+    if request.scope.get("root_path"):
+        return f"http://{socket.gethostname()}:{os.environ.get('PORT', '8080')}"
+    return str(request.base_url).rstrip("/")
 
 
 @app.post("/settings/integrations/influx")
@@ -621,8 +631,7 @@ EXPORTS = {
 @app.get("/exports", response_class=HTMLResponse)
 def exports_page(request: Request):
     counts = {name: len(exports.table(name)[1]) for name in EXPORTS}
-    return render(request, "exports.html", exports=EXPORTS, counts=counts,
-                  base=str(request.base_url).rstrip("/"))
+    return render(request, "exports.html", exports=EXPORTS, counts=counts)
 
 
 @app.get("/exports/{name}.csv")

@@ -72,3 +72,19 @@ def test_ui_open_but_api_locked_when_token_set(client):
     assert client.get("/static/app.css", headers=h).status_code == 200
     assert client.get("/api/ha", headers=h).status_code == 401
     assert client.get("/api/ha", headers={**h, "Authorization": "Bearer uh_secret"}).status_code == 200
+
+
+def test_integrations_page_under_prefix(client):
+    import socket
+    page = client.get("/settings/integrations", headers={"X-Ingress-Path": PREFIX}).text
+    assert f'action="{PREFIX}/settings/integrations/api-token"' in page
+    assert f"<code>http://{socket.gethostname()}:8080/api/ha</code>" in page
+
+
+def test_every_page_links_under_prefix(client):
+    import re
+    for path in ("/", "/sources", "/sources/new?provider=electrohold", "/invoices", "/runs", "/exports",
+                 "/settings/notifications", "/settings/schedule", "/settings/integrations"):
+        page = client.get(path, headers={"X-Ingress-Path": PREFIX}).text
+        links = re.findall(r'(?:href|src|action|formaction|hx-[a-z]+)="(/[^"]*)"', page)
+        assert links and all(link.startswith(PREFIX) for link in links), (path, links)

@@ -25,9 +25,9 @@
   <p class="muted">
     Integration-ът <b>Utility Hub</b> (custom component, по-късно в HACS) прави entity-та за цените на ток (дневна,
     нощна, средна и текуща по тарифния час), газ и вода, сметките по измерватели и дали е отворен периодът за самоотчет.
-    При добавянето иска адреса (<code>{{ base }}</code>) и API token-а отгоре.
+    При добавянето иска адреса (<code>{{ public_url }}</code>) и API token-а отгоре.
   </p>
-  <div class="endpoint"><span class="badge">данни</span><code>{{ base }}/api/ha</code></div>
+  <div class="endpoint"><span class="badge">данни</span><code>{{ public_url }}/api/ha</code></div>
 </div>
 
 <div class="card">
@@ -36,11 +36,11 @@
     С плъгина <a href="https://grafana.com/grafana/plugins/yesoreyeram-infinity-datasource/" target="_blank" rel="noopener">Infinity</a>:
     Type <b>JSON</b>, Source <b>URL</b>, Format <b>Time series</b> или <b>Table</b>. Всеки ред има поле <code>time</code> (началото на месеца, RFC3339).
   </p>
-  <div class="endpoint"><span class="badge">месечен обзор</span><code>{{ base }}/api/overview</code></div>
-  <div class="endpoint"><span class="badge">ток</span><code>{{ base }}/api/electricity</code></div>
-  <div class="endpoint"><span class="badge">газ</span><code>{{ base }}/api/gas</code></div>
-  <div class="endpoint"><span class="badge">вода</span><code>{{ base }}/api/water</code></div>
-  <div class="endpoint"><span class="badge">статус</span><code>{{ base }}/api/status</code></div>
+  <div class="endpoint"><span class="badge">месечен обзор</span><code>{{ public_url }}/api/overview</code></div>
+  <div class="endpoint"><span class="badge">ток</span><code>{{ public_url }}/api/electricity</code></div>
+  <div class="endpoint"><span class="badge">газ</span><code>{{ public_url }}/api/gas</code></div>
+  <div class="endpoint"><span class="badge">вода</span><code>{{ public_url }}/api/water</code></div>
+  <div class="endpoint"><span class="badge">статус</span><code>{{ public_url }}/api/status</code></div>
   <p class="muted" style="margin-top:12px">Добави <code>?format=csv</code> за CSV. Ако има API token, сложи го в datasource-а: Custom HTTP Headers → <code>Authorization</code> = <code>Bearer &lt;token&gt;</code>.</p>
 </div>
 
