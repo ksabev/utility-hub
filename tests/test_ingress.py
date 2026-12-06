@@ -50,3 +50,25 @@ def test_no_prefix_outside_home_assistant(client, monkeypatch):
     monkeypatch.setattr("app.main.INGRESS", False)
     page = client.get("/sources", headers={"X-Ingress-Path": PREFIX}).text
     assert PREFIX not in page
+
+
+def test_static_files_under_prefix(client):
+    r = client.get("/static/app.css", headers={"X-Ingress-Path": PREFIX})
+    assert r.status_code == 200 and "text/css" in r.headers["content-type"]
+
+
+def test_api_and_forms_under_prefix(client):
+    assert client.get("/api/ha", headers={"X-Ingress-Path": PREFIX}).status_code == 200
+    r = client.post("/settings/schedule", data={"enabled": "on", "weekday": "0", "time": "07:00"},
+                    headers={"X-Ingress-Path": PREFIX}, follow_redirects=False)
+    assert r.status_code == 303 and r.headers["location"].startswith(f"{PREFIX}/settings/schedule")
+
+
+def test_ui_open_but_api_locked_when_token_set(client):
+    """The app always has an API token (for the integration); ingress pages must still load."""
+    db.set_setting("api", {"token": "uh_secret"})
+    h = {"X-Ingress-Path": PREFIX}
+    assert client.get("/sources", headers=h).status_code == 200
+    assert client.get("/static/app.css", headers=h).status_code == 200
+    assert client.get("/api/ha", headers=h).status_code == 401
+    assert client.get("/api/ha", headers={**h, "Authorization": "Bearer uh_secret"}).status_code == 200

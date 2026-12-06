@@ -48,6 +48,14 @@ templates.env.globals.update(version=__version__, providers=PROVIDERS, kinds=KIN
 templates.env.filters["num"] = lambda v, d=0: "—" if v in (None, "") else f"{v:,.{d}f}".replace(",", " ")
 
 
+def _route_path(request):
+    """The path without the ingress prefix (root_path)."""
+    path, root = request.url.path, request.scope.get("root_path", "")
+    if root and path.startswith(root):
+        return path[len(root):] or "/"
+    return path
+
+
 def _api_token_ok(request):
     """/api/* needs `Authorization: Bearer <token>` once a token is set."""
     token = db.get_setting("api").get("token")
@@ -59,7 +67,7 @@ def _api_token_ok(request):
 
 @app.middleware("http")
 async def api_token(request: Request, call_next):
-    if request.url.path.startswith("/api/") and not _api_token_ok(request):
+    if _route_path(request).startswith("/api/") and not _api_token_ok(request):
         return JSONResponse({"error": "invalid or missing API token"}, status_code=401,
                             headers={"WWW-Authenticate": "Bearer"})
     return await call_next(request)
@@ -67,8 +75,8 @@ async def api_token(request: Request, call_next):
 
 @app.middleware("http")
 async def basic_auth(request: Request, call_next):
-    if AUTH_USER and request.url.path != "/health" and not (
-            request.url.path.startswith("/api/") and db.get_setting("api").get("token")):
+    path = _route_path(request)
+    if AUTH_USER and path != "/health" and not (path.startswith("/api/") and db.get_setting("api").get("token")):
         ok = False
         header = request.headers.get("authorization", "")
         if header.startswith("Basic "):
@@ -102,7 +110,9 @@ class IngressPath:
                 prefix = header
         if not prefix:
             return await self.app(scope, receive, send)
-        scope = {**scope, "root_path": prefix}
+        # ASGI: path includes root_path (Starlette strips it when routing, mounts included)
+        scope = {**scope, "root_path": prefix, "path": prefix + scope["path"],
+                 "raw_path": prefix.encode() + scope.get("raw_path", scope["path"].encode())}
 
         async def send_prefixed(message):
             if message["type"] == "http.response.start":
