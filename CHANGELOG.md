@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.7.1 (2026-12-06)
+- Container image on GHCR (`ghcr.io/ksabev/utility-hub`, amd64 + arm64), built by CI on every push to
+  main (`edge`) and tag (`0.7.1`, `0.7`); GitHub Releases created from tags with these notes
+- The image includes `scripts/` (demo data: `python -m scripts.demo_data`)
+
 ## 0.7.0 (2026-12-06)
 - **Secrets at rest: AES-256-GCM** (was Fernet, AES-128-CBC + HMAC). Every stored value names its
   algorithm (`enc:<alg>:…`), `CRYPTO_ALG` picks the one used for new values (`aes256gcm`, default, or

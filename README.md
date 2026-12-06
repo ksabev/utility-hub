@@ -51,10 +51,11 @@ Assistant.
 ## Пускане
 
 ```sh
-docker compose up -d --build     # http://localhost:8090
+docker run -d --name utility-hub -p 8090:8080 -v ./data:/data ghcr.io/ksabev/utility-hub:latest
+# или от source: docker compose up -d --build     → http://localhost:8090
 ```
 
-След това добави акаунтите си в **Настройки → Доставчици**.
+Image-ът е за amd64 и arm64 (Raspberry Pi 4/5). След това добави акаунтите си в **Настройки → Доставчици**.
 
 Искаш първо да разгледаш с примерни данни?
 
@@ -163,10 +164,11 @@ The UI is in Bulgarian (the providers are Bulgarian).
 ## Run
 
 ```sh
-docker compose up -d --build     # http://localhost:8090
+docker run -d --name utility-hub -p 8090:8080 -v ./data:/data ghcr.io/ksabev/utility-hub:latest
+# or from source: docker compose up -d --build     → http://localhost:8090
 ```
 
-Then add your provider accounts under **Настройки → Доставчици** (Settings → Providers).
+The image is built for amd64 and arm64 (Raspberry Pi 4/5). Then add your provider accounts under **Настройки → Доставчици** (Settings → Providers).
 
 To look around with made-up data first:
 
